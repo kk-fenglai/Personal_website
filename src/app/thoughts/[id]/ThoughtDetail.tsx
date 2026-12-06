@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
+import { DEFAULT_RETURN, readReturn } from "@/lib/thoughtReturn";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -36,8 +37,15 @@ type Thought = {
   likedByVisitor?: boolean;
 };
 
+const neverChanges = () => () => {};
+
 export function ThoughtDetail({ thoughtId }: { thoughtId: string }) {
   const { t, dateLocale, locale } = useLocale();
+  const backHref = useSyncExternalStore(
+    neverChanges,
+    () => readReturn(thoughtId),
+    () => DEFAULT_RETURN
+  );
   const [thought, setThought] = useState<Thought | null>(null);
   const [loading, setLoading] = useState(true);
   const [author, setAuthor] = useState("");
@@ -102,7 +110,7 @@ export function ThoughtDetail({ thoughtId }: { thoughtId: string }) {
     return (
       <div className="site-container mx-auto stitch-narrow py-20 text-center">
         <p className="text-muted">{t("thoughtDetail.notFound")}</p>
-        <Link href="/thoughts" className="mt-6 inline-block read-article-link">
+        <Link href={backHref} className="mt-6 inline-block read-article-link">
           {t("thoughtDetail.backToList")}
         </Link>
       </div>
@@ -111,7 +119,7 @@ export function ThoughtDetail({ thoughtId }: { thoughtId: string }) {
 
   return (
     <article className="site-container mx-auto stitch-narrow pb-20 editorial-stack">
-      <Link href="/thoughts" className="read-article-link mb-8 inline-flex">
+      <Link href={backHref} className="read-article-link mb-8 inline-flex">
         ← {t("thoughtDetail.back")}
       </Link>
 

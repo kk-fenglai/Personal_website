@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { rememberReturn } from "@/lib/thoughtReturn";
+import { categoryTabs } from "@/lib/thoughtTabs";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useLocale } from "@/contexts/LocaleContext";
 
@@ -34,6 +36,7 @@ export function ThoughtList() {
   const [page, setPage] = useState<{ key: string; items: Thought[]; hasMore: boolean } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [uncategorizedCount, setUncategorizedCount] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const sentinel = useRef<HTMLDivElement | null>(null);
@@ -50,6 +53,10 @@ export function ThoughtList() {
       .then((cData) => {
         setCategories(Array.isArray(cData) ? cData : []);
       });
+    fetch("/api/thoughts?category=uncategorized&limit=1&excerpt=1")
+      .then((res) => res.json())
+      .then((data) => setUncategorizedCount(typeof data?.total === "number" ? data.total : 0))
+      .catch(() => setUncategorizedCount(0));
   }, []);
 
   useEffect(() => {
@@ -120,11 +127,11 @@ export function ThoughtList() {
     router.push(url);
   };
 
-  const filterItems = [
-    { id: "all", label: t("thoughts.all") },
-    { id: "uncategorized", label: t("thoughts.uncategorized") },
-    ...categories.map((c) => ({ id: c.id, label: c.name })),
-  ];
+  const filterItems = categoryTabs(
+    categories,
+    { uncategorizedCount, selectedId: selectedCategoryId },
+    { all: t("thoughts.all"), uncategorized: t("thoughts.uncategorized") }
+  );
 
   return (
     <>
@@ -183,6 +190,7 @@ export function ThoughtList() {
                     </div>
                     <Link
                       href={`/thoughts/${item.id}`}
+                      onClick={() => rememberReturn(item.id)}
                       className="block group-hover:opacity-80 transition-opacity"
                     >
                       <h2 className="type-headline-md text-fg leading-tight mb-4 group-hover:text-warm transition-colors">
@@ -192,7 +200,11 @@ export function ThoughtList() {
                         {item.content}
                       </p>
                     </Link>
-                    <Link href={`/thoughts/${item.id}`} className="read-article-link">
+                    <Link
+                      href={`/thoughts/${item.id}`}
+                      onClick={() => rememberReturn(item.id)}
+                      className="read-article-link"
+                    >
                       {t("common.readArticle")}
                     </Link>
                   </div>

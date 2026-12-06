@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useLocale } from "@/contexts/LocaleContext";
 import { BoldableContentField } from "@/components/BoldableContentField";
 import { AboutAdmin } from "./AboutAdmin";
+import { NO_FILTER, loadAdminView, updateAdminView, type AdminTab } from "@/lib/adminView";
+import { rememberReturn } from "@/lib/thoughtReturn";
 import {
   ALL_THOUGHTS,
   UNCATEGORIZED,
@@ -56,17 +58,14 @@ type Photo = {
   createdAt: string;
 };
 
-const NO_FILTER: ThoughtFilter = { category: ALL_THOUGHTS, visibility: "all", query: "" };
-
 export function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const { t } = useLocale();
   const [thoughts, setThoughts] = useState<Thought[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<
-    "thoughts" | "photos" | "new-thought" | "upload" | "access" | "visits" | "categories" | "about"
-  >("thoughts");
+  const [activeTab, setActiveTab] = useState<AdminTab>(() => loadAdminView().tab);
+  useEffect(() => updateAdminView({ tab: activeTab }), [activeTab]);
   const [editingThought, setEditingThought] = useState<Thought | null>(null);
 
   const load = () => {
@@ -410,7 +409,20 @@ function ThoughtListAdmin({
   const { t, dateLocale } = useLocale();
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [bulkCategoryId, setBulkCategoryId] = useState<string>("");
-  const [filter, setFilter] = useState<ThoughtFilter>(NO_FILTER);
+  const [filter, setFilter] = useState<ThoughtFilter>(() => loadAdminView().filter);
+  useEffect(() => updateAdminView({ filter }), [filter]);
+  // 从原文返回后回到离开时的位置
+  useEffect(() => {
+    if (loading) return;
+    const { scrollY } = loadAdminView();
+    if (scrollY === undefined) return;
+    updateAdminView({ scrollY: undefined });
+    window.scrollTo(0, scrollY);
+  }, [loading]);
+  const leaveFor = (thoughtId: string) => {
+    updateAdminView({ scrollY: window.scrollY });
+    rememberReturn(thoughtId);
+  };
 
   const toggle = async (id: string, isPublic: boolean) => {
     await fetch(`/api/thoughts/${id}`, {
@@ -431,7 +443,8 @@ function ThoughtListAdmin({
   };
 
   const shown = filterThoughts(thoughts, filter);
-  const filtering = shown.length !== thoughts.length || filter !== NO_FILTER;
+  const filtering =
+    filter.category !== ALL_THOUGHTS || filter.visibility !== "all" || filter.query !== "";
   const counts = countByCategory(thoughts);
   // 批量操作只作用于当前看得见的条目，避免误删被筛掉的随想
   const selectedIds = shown.filter((x) => selected[x.id]).map((x) => x.id);
@@ -646,7 +659,11 @@ function ThoughtListAdmin({
                     />
                   </label>
                   <div className="min-w-0 flex-1">
-                    <Link href={`/thoughts/${item.id}`} className="font-medium text-fg hover:opacity-70">
+                    <Link
+                href={`/thoughts/${item.id}`}
+                onClick={() => leaveFor(item.id)}
+                className="font-medium text-fg hover:opacity-70"
+              >
                       {item.title}
                     </Link>
                     {item.category?.name && (
@@ -743,7 +760,11 @@ function ThoughtListAdmin({
               />
             </label>
             <div className="min-w-0 flex-1">
-              <Link href={`/thoughts/${item.id}`} className="font-medium text-fg hover:opacity-70">
+              <Link
+                href={`/thoughts/${item.id}`}
+                onClick={() => leaveFor(item.id)}
+                className="font-medium text-fg hover:opacity-70"
+              >
                 {item.title}
               </Link>
               {item.category?.name && (
