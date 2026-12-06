@@ -6,6 +6,7 @@ import { PhotoImage } from "@/components/PhotoImage";
 import { useLocale } from "@/contexts/LocaleContext";
 import { pickThoughtContent, pickThoughtTitle } from "@/lib/pickThoughtLocale";
 import { plainTextExcerpt } from "@/lib/stitchPlaceholders";
+import { rememberReturn } from "@/lib/thoughtReturn";
 import {
   buildTimeline,
   limitTimeline,
@@ -109,7 +110,12 @@ export function TimelineView() {
       if (!thought) return null;
       const excerpt = plainTextExcerpt(pickThoughtContent(thought, locale), EXCERPT_LENGTH);
       return (
-        <Link key={entry.thoughtId} href={`/thoughts/${thought.id}`} className="timeline-entry">
+        <Link
+          key={entry.thoughtId}
+          href={`/thoughts/${thought.id}`}
+          onClick={() => rememberReturn(thought.id)}
+          className="timeline-entry"
+        >
           <span className="timeline-day tabular-nums">{day}</span>
           <div className="min-w-0">
             <span className="timeline-kind">{t("timeline.kindThought")}</span>

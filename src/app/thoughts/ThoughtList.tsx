@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { rememberReturn } from "@/lib/thoughtReturn";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useLocale } from "@/contexts/LocaleContext";
 
@@ -183,6 +184,7 @@ export function ThoughtList() {
                     </div>
                     <Link
                       href={`/thoughts/${item.id}`}
+                      onClick={() => rememberReturn(item.id)}
                       className="block group-hover:opacity-80 transition-opacity"
                     >
                       <h2 className="type-headline-md text-fg leading-tight mb-4 group-hover:text-warm transition-colors">
@@ -192,7 +194,11 @@ export function ThoughtList() {
                         {item.content}
                       </p>
                     </Link>
-                    <Link href={`/thoughts/${item.id}`} className="read-article-link">
+                    <Link
+                      href={`/thoughts/${item.id}`}
+                      onClick={() => rememberReturn(item.id)}
+                      className="read-article-link"
+                    >
                       {t("common.readArticle")}
                     </Link>
                   </div>
