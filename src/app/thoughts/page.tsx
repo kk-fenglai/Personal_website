@@ -3,6 +3,7 @@ import { isAdmin, isApprovedVisitor } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fetchThoughtList } from "@/lib/thoughtListStore";
 import { THOUGHT_PAGE_SIZE } from "@/lib/paging";
+import { thoughtListWhere } from "@/lib/thoughtListQuery";
 import { ThoughtList, type ThoughtListSeed } from "./ThoughtList";
 import { ThoughtsHeader, ThoughtsLoading } from "./ThoughtsHeader";
 
@@ -19,14 +20,24 @@ async function loadSeed(category: string): Promise<ThoughtListSeed | null> {
     offset: "0",
     category,
   });
-  const [list, categories] = await Promise.all([
+  const [list, categories, uncategorizedCount] = await Promise.all([
     fetchThoughtList(params, { admin }),
     prisma.thoughtCategory.findMany({ orderBy: { name: "asc" } }),
+    prisma.thought.count({
+      where: thoughtListWhere(new URLSearchParams({ category: "uncategorized" }), { admin }),
+    }),
   ]);
   if (Array.isArray(list)) return null;
   // 经过一次 JSON，日期变成字符串，和接口返回的形状一致
   return JSON.parse(
-    JSON.stringify({ locale: SEED_LOCALE, category, items: list.items, hasMore: list.hasMore, categories })
+    JSON.stringify({
+      locale: SEED_LOCALE,
+      category,
+      items: list.items,
+      hasMore: list.hasMore,
+      categories,
+      uncategorizedCount,
+    })
   );
 }
 
