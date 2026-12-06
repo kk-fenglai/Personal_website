@@ -6,6 +6,14 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { BoldableContentField } from "@/components/BoldableContentField";
 import { AboutAdmin } from "./AboutAdmin";
 import {
+  ALL_THOUGHTS,
+  UNCATEGORIZED,
+  countByCategory,
+  filterThoughts,
+  type ThoughtFilter,
+  type VisibilityFilter,
+} from "@/lib/adminThoughtFilter";
+import {
   formatPhotoUploadBytes,
   getPhotoUploadConfig,
   uploadPhotoWithRetry,
@@ -47,6 +55,8 @@ type Photo = {
   siteSlot: string | null;
   createdAt: string;
 };
+
+const NO_FILTER: ThoughtFilter = { category: ALL_THOUGHTS, visibility: "all", query: "" };
 
 export function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const { t } = useLocale();
@@ -155,6 +165,7 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
       {activeTab === "categories" && (
         <CategoryManager
           categories={categories}
+          counts={countByCategory(thoughts)}
           onChange={() => {
             load();
           }}
@@ -399,6 +410,7 @@ function ThoughtListAdmin({
   const { t, dateLocale } = useLocale();
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [bulkCategoryId, setBulkCategoryId] = useState<string>("");
+  const [filter, setFilter] = useState<ThoughtFilter>(NO_FILTER);
 
   const toggle = async (id: string, isPublic: boolean) => {
     await fetch(`/api/thoughts/${id}`, {
@@ -418,9 +430,11 @@ function ThoughtListAdmin({
     onToggle();
   };
 
-  const selectedIds = Object.entries(selected)
-    .filter(([, v]) => v)
-    .map(([k]) => k);
+  const shown = filterThoughts(thoughts, filter);
+  const filtering = shown.length !== thoughts.length || filter !== NO_FILTER;
+  const counts = countByCategory(thoughts);
+  // 批量操作只作用于当前看得见的条目，避免误删被筛掉的随想
+  const selectedIds = shown.filter((x) => selected[x.id]).map((x) => x.id);
 
   const setSelectedFor = (ids: string[], v: boolean) => {
     setSelected((prev) => {
@@ -483,19 +497,78 @@ function ThoughtListAdmin({
     );
   }
 
-  const pinned = thoughts.filter((x) => x.isPinned).slice().sort((a, b) => {
+  const pinned = shown.filter((x) => x.isPinned).slice().sort((a, b) => {
     const ao = a.pinnedOrder ?? 999999;
     const bo = b.pinnedOrder ?? 999999;
     if (ao !== bo) return ao - bo;
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
-  const normal = thoughts.filter((x) => !x.isPinned);
+  const normal = shown.filter((x) => !x.isPinned);
 
   return (
     <div className="space-y-6">
       <HomeFeaturedPanel thoughts={thoughts} onToggle={onToggle} />
       {thoughts.length === 0 && (
         <p className="text-muted">{t("admin.thoughtsEmpty")}</p>
+      )}
+      {thoughts.length > 0 && (
+        <div className="card p-4 flex flex-wrap items-center gap-3">
+          <input
+            type="search"
+            value={filter.query}
+            onChange={(e) => setFilter((f) => ({ ...f, query: e.target.value }))}
+            placeholder={t("admin.filterSearch")}
+            aria-label={t("admin.filterSearch")}
+            className="form-control text-sm py-1.5 px-3 flex-1 min-w-[12rem]"
+          />
+          <select
+            value={filter.category}
+            onChange={(e) => setFilter((f) => ({ ...f, category: e.target.value }))}
+            className="form-control text-sm py-1.5 px-2 w-[12rem]"
+            aria-label={t("admin.filterAllCategories")}
+          >
+            <option value={ALL_THOUGHTS}>
+              {t("admin.filterAllCategories")} ({thoughts.length})
+            </option>
+            <option value={UNCATEGORIZED}>
+              {t("admin.noCategory")} ({counts.get(UNCATEGORIZED) ?? 0})
+            </option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({counts.get(c.id) ?? 0})
+              </option>
+            ))}
+          </select>
+          <select
+            value={filter.visibility}
+            onChange={(e) =>
+              setFilter((f) => ({ ...f, visibility: e.target.value as VisibilityFilter }))
+            }
+            className="form-control text-sm py-1.5 px-2 w-[9rem]"
+            aria-label={t("admin.filterAllVisibility")}
+          >
+            <option value="all">{t("admin.filterAllVisibility")}</option>
+            <option value="public">{t("admin.visibilityPublic")}</option>
+            <option value="private">{t("admin.visibilityPrivate")}</option>
+          </select>
+          <span className="text-sm text-muted" aria-live="polite">
+            {t("admin.filterResult")
+              .replace("{shown}", String(shown.length))
+              .replace("{total}", String(thoughts.length))}
+          </span>
+          {filtering && (
+            <button
+              type="button"
+              onClick={() => setFilter(NO_FILTER)}
+              className="button-secondary px-3 py-1.5 text-sm"
+            >
+              {t("admin.filterClear")}
+            </button>
+          )}
+        </div>
+      )}
+      {thoughts.length > 0 && shown.length === 0 && (
+        <p className="text-muted">{t("admin.filterNoMatch")}</p>
       )}
       {selectedIds.length > 0 && (
         <div className="card p-4 flex flex-wrap items-center gap-3">
@@ -645,16 +718,18 @@ function ThoughtListAdmin({
       )}
 
       <ul className="space-y-3">
-        <li className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-muted">
-            <input
-              type="checkbox"
-              checked={normal.length > 0 && normal.every((x) => selected[x.id])}
-              onChange={(e) => setSelectedFor(normal.map((x) => x.id), e.target.checked)}
-            />
-            {t("admin.selectAll")}
-          </label>
-        </li>
+        {shown.length > 0 && (
+          <li className="flex items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-muted">
+              <input
+                type="checkbox"
+                checked={shown.every((x) => selected[x.id])}
+                onChange={(e) => setSelectedFor(shown.map((x) => x.id), e.target.checked)}
+              />
+              {t(filtering ? "admin.selectAllShown" : "admin.selectAll")}
+            </label>
+          </li>
+        )}
         {normal.map((item) => (
           <li
             key={item.id}
@@ -1020,12 +1095,16 @@ function NewThoughtForm({
 
 function CategoryManager({
   categories,
+  counts,
   onChange,
 }: {
   categories: { id: string; name: string }[];
+  counts: Map<string, number>;
   onChange: () => void;
 }) {
   const { t } = useLocale();
+  const [mergingId, setMergingId] = useState<string | null>(null);
+  const [mergeTargetId, setMergeTargetId] = useState("");
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -1102,6 +1181,37 @@ function CategoryManager({
     }
   };
 
+  const merge = async (source: { id: string; name: string }) => {
+    const target = categories.find((c) => c.id === mergeTargetId);
+    if (!target) return;
+    const question = t("admin.mergeConfirm")
+      .replaceAll("{from}", source.name)
+      .replace("{to}", target.name)
+      .replace("{count}", String(counts.get(source.id) ?? 0));
+    if (!window.confirm(question)) return;
+    setError("");
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/thought-categories/${source.id}/merge`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetId: target.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || t("common.errorNetwork"));
+        return;
+      }
+      setMergingId(null);
+      setMergeTargetId("");
+      onChange();
+    } catch {
+      setError(t("common.errorNetwork"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="card p-5 sm:p-6 space-y-4 max-w-2xl">
       <h2 className="text-xl font-semibold text-fg">{t("admin.tabCategories")}</h2>
@@ -1133,8 +1243,46 @@ function CategoryManager({
       ) : (
         <ul className="space-y-2">
           {categories.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-3">
-              {editingId === c.id ? (
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-3">
+              {mergingId === c.id ? (
+                <div className="flex-1 flex flex-wrap items-center gap-2">
+                  <span className="text-fg font-medium">{c.name}</span>
+                  <select
+                    value={mergeTargetId}
+                    onChange={(e) => setMergeTargetId(e.target.value)}
+                    className="form-control text-sm py-1.5 px-2 w-[12rem]"
+                    aria-label={t("admin.mergePick")}
+                    autoFocus
+                  >
+                    <option value="">{t("admin.mergePick")}</option>
+                    {categories
+                      .filter((other) => other.id !== c.id)
+                      .map((other) => (
+                        <option key={other.id} value={other.id}>
+                          {other.name} ({counts.get(other.id) ?? 0})
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => void merge(c)}
+                    disabled={saving || !mergeTargetId}
+                    className="button-primary px-4 py-2 text-sm font-medium disabled:opacity-50"
+                  >
+                    {t("admin.mergeGo")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMergingId(null);
+                      setMergeTargetId("");
+                    }}
+                    className="button-secondary px-4 py-2 text-sm"
+                  >
+                    {t("admin.cancel")}
+                  </button>
+                </div>
+              ) : editingId === c.id ? (
                 <div className="flex-1 flex flex-wrap items-center gap-2">
                   <input
                     value={editingName}
@@ -1164,8 +1312,25 @@ function CategoryManager({
                 </div>
               ) : (
                 <>
-                  <span className="text-fg font-medium">{c.name}</span>
+                  <span className="text-fg font-medium">
+                    {c.name}
+                    <span className="ml-2 text-sm font-normal text-muted">
+                      {t("admin.categoryCount").replace("{count}", String(counts.get(c.id) ?? 0))}
+                    </span>
+                  </span>
                   <div className="flex items-center gap-2">
+                    {categories.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMergingId(c.id);
+                          setMergeTargetId("");
+                        }}
+                        className="button-secondary px-3 py-1.5 text-sm"
+                      >
+                        {t("admin.merge")}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
