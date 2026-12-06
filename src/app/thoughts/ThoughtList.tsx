@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { THOUGHT_PAGE_SIZE } from "@/lib/paging";
+import { useHydrated } from "@/lib/useHydrated";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useLocale } from "@/contexts/LocaleContext";
 
@@ -18,22 +20,39 @@ type Thought = {
 
 type Category = { id: string; name: string };
 
-function formatEditorialDate(iso: string, dateLocale: string) {
+function formatEditorialDate(iso: string, dateLocale: string, timeZone: string | undefined) {
   return new Date(iso)
-    .toLocaleDateString(dateLocale, { year: "numeric", month: "short", day: "numeric" })
+    .toLocaleDateString(dateLocale, { year: "numeric", month: "short", day: "numeric", timeZone })
     .toUpperCase();
 }
 
-const PAGE_SIZE = 20;
+/** 首屏这几篇不等脚本，直接淡入 */
+const IMMEDIATE_COUNT = 3;
 const SEARCH_DELAY_MS = 300;
 
 type Page = { items: Thought[]; total: number; hasMore: boolean };
 
-export function ThoughtList() {
+/** 服务器随页面一起送来的第一页，省掉首屏的两次接口请求 */
+export type ThoughtListSeed = {
+  locale: string;
+  category: string;
+  items: Thought[];
+  hasMore: boolean;
+  categories: Category[];
+};
+
+const keyOf = (locale: string, category: string, search: string) =>
+  `${locale}|${category}|${search}`;
+
+export function ThoughtList({ seed }: { seed: ThoughtListSeed | null }) {
   const { t, dateLocale, locale } = useLocale();
-  const [page, setPage] = useState<{ key: string; items: Thought[]; hasMore: boolean } | null>(null);
+  const timeZone = useHydrated() ? undefined : "UTC";
+  const [page, setPage] = useState<{ key: string; items: Thought[]; hasMore: boolean } | null>(
+    seed ? { key: keyOf(seed.locale, seed.category, ""), items: seed.items, hasMore: seed.hasMore } : null
+  );
+  const seededKey = useRef(seed ? keyOf(seed.locale, seed.category, "") : null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(seed?.categories ?? []);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const sentinel = useRef<HTMLDivElement | null>(null);
@@ -41,16 +60,17 @@ export function ThoughtList() {
   const searchParams = useSearchParams();
 
   const selectedCategoryId = searchParams.get("category") || "all";
-  const listKey = `${locale}|${selectedCategoryId}|${search}`;
+  const listKey = keyOf(locale, selectedCategoryId, search);
   const current = page?.key === listKey ? page : null;
 
   useEffect(() => {
+    if (seed) return;
     fetch("/api/thought-categories")
       .then((res) => res.json())
       .then((cData) => {
         setCategories(Array.isArray(cData) ? cData : []);
       });
-  }, []);
+  }, [seed]);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), SEARCH_DELAY_MS);
@@ -62,7 +82,7 @@ export function ThoughtList() {
       const params = new URLSearchParams({
         locale,
         excerpt: "1",
-        limit: String(PAGE_SIZE),
+        limit: String(THOUGHT_PAGE_SIZE),
         offset: String(offset),
         category: selectedCategoryId,
       });
@@ -75,6 +95,8 @@ export function ThoughtList() {
   );
 
   useEffect(() => {
+    if (seededKey.current === listKey) return;
+    seededKey.current = null;
     const controller = new AbortController();
     fetchPage(0, controller.signal)
       .then((data) => setPage({ key: listKey, items: data.items, hasMore: data.hasMore }))
@@ -161,9 +183,9 @@ export function ThoughtList() {
         </p>
       ) : (
         <section className="space-y-24 md:space-y-32">
-          {filtered.map((item) => {
+          {filtered.map((item, index) => {
             return (
-              <ScrollReveal key={item.id}>
+              <ScrollReveal key={item.id} immediate={index < IMMEDIATE_COUNT}>
                 <article className="asymmetric-entry group">
                   <div className="flex flex-col gap-6">
                     <div className="flex flex-wrap items-center gap-4">
@@ -171,7 +193,7 @@ export function ThoughtList() {
                         className="section-label !text-muted tabular-nums"
                         dateTime={item.createdAt}
                       >
-                        {formatEditorialDate(item.createdAt, dateLocale)}
+                        {formatEditorialDate(item.createdAt, dateLocale, timeZone)}
                       </time>
                       <span className="w-1 h-1 bg-border rounded-full" aria-hidden />
                       {item.category?.name && (

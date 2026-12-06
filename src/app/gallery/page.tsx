@@ -1,19 +1,25 @@
-"use client";
+import { isAdmin, isApprovedVisitor } from "@/lib/auth";
+import { PHOTO_PAGE_SIZE } from "@/lib/paging";
+import { fetchPhotoList } from "@/lib/photoListStore";
+import { GalleryHeader } from "./GalleryHeader";
+import { GalleryView, type GallerySeed } from "./GalleryView";
 
-import { GalleryView } from "./GalleryView";
-import { useLocale } from "@/contexts/LocaleContext";
+async function loadSeed(): Promise<GallerySeed | null> {
+  const admin = await isAdmin();
+  if (!admin && !(await isApprovedVisitor())) return null;
+  const params = new URLSearchParams({ limit: String(PHOTO_PAGE_SIZE), offset: "0" });
+  const list = await fetchPhotoList(params, { admin, viewer: true });
+  if (Array.isArray(list)) return null;
+  // 经过一次 JSON，日期变成字符串，和接口返回的形状一致
+  return JSON.parse(JSON.stringify({ items: list.items, hasMore: list.hasMore }));
+}
 
-export default function GalleryPage() {
-  const { t } = useLocale();
-
+export default async function GalleryPage() {
+  const seed = await loadSeed();
   return (
     <div className="pb-24 md:pb-32">
-      <header className="site-container mx-auto mb-16 md:mb-24 max-w-4xl">
-        <span className="section-label mb-6 block tracking-widest">{t("gallery.visualArchive")}</span>
-        <h1 className="type-display-lg text-fg leading-tight mb-8">{t("gallery.heroSubtitle")}</h1>
-        <div className="stitch-gold-line" />
-      </header>
-      <GalleryView />
+      <GalleryHeader />
+      <GalleryView seed={seed} />
     </div>
   );
 }

@@ -6,16 +6,19 @@ export function ScrollReveal({
   children,
   className = "",
   delayMs = 0,
+  immediate = false,
 }: {
   children: ReactNode;
   className?: string;
   delayMs?: number;
+  /** 首屏内容：不等脚本加载，页面一画出来就开始淡入 */
+  immediate?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || immediate) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -31,13 +34,17 @@ export function ScrollReveal({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [immediate]);
 
   return (
     <div
       ref={ref}
-      className={`reveal ${className}`}
-      style={delayMs ? { transitionDelay: `${delayMs}ms` } : undefined}
+      className={`${immediate ? "reveal-now" : "reveal"} ${className}`}
+      style={
+        delayMs
+          ? { [immediate ? "animationDelay" : "transitionDelay"]: `${delayMs}ms` }
+          : undefined
+      }
     >
       {children}
     </div>
