@@ -5,11 +5,13 @@ import { createPortal } from "react-dom";
 import { PhotoImage } from "@/components/PhotoImage";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useLocale } from "@/contexts/LocaleContext";
+import { PHOTO_PAGE_SIZE } from "@/lib/paging";
+import { useHydrated } from "@/lib/useHydrated";
 import { sizesForColumns } from "@/lib/photoUrl";
 import { GALLERY_LAYOUT_CYCLE, type GalleryLayoutSpec } from "@/lib/stitchPlaceholders";
 import { LikeButton } from "@/components/LikeButton";
 
-type Photo = {
+export type Photo = {
   id: string;
   filename: string;
   caption: string | null;
@@ -17,18 +19,22 @@ type Photo = {
   createdAt: string;
 };
 
-/** 每页张数不能超过 /api/likes 一次接受的 100 个 id */
-const PAGE_SIZE = 24;
+/** 首屏这几张不等脚本：直接淡入，图片优先下载 */
+const IMMEDIATE_COUNT = 2;
+
+/** 服务器随页面一起送来的第一页 */
+export type GallerySeed = { items: Photo[]; hasMore: boolean };
 
 function layoutForIndex(i: number): GalleryLayoutSpec {
   return GALLERY_LAYOUT_CYCLE[i % GALLERY_LAYOUT_CYCLE.length];
 }
 
-export function GalleryView() {
+export function GalleryView({ seed }: { seed: GallerySeed | null }) {
   const { t, dateLocale } = useLocale();
-  const [photos, setPhotos] = useState<Photo[]>([]);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const timeZone = useHydrated() ? undefined : "UTC";
+  const [photos, setPhotos] = useState<Photo[]>(seed?.items ?? []);
+  const [hasMore, setHasMore] = useState(seed?.hasMore ?? false);
+  const [loading, setLoading] = useState(!seed);
   const [loadingMore, setLoadingMore] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
@@ -53,7 +59,7 @@ export function GalleryView() {
 
   const loadPage = useCallback(
     async (offset: number) => {
-      const data = await fetch(`/api/photos?limit=${PAGE_SIZE}&offset=${offset}`)
+      const data = await fetch(`/api/photos?limit=${PHOTO_PAGE_SIZE}&offset=${offset}`)
         .then((res) => res.json())
         .catch(() => null);
       const items: Photo[] = Array.isArray(data?.items) ? data.items : [];
@@ -68,8 +74,12 @@ export function GalleryView() {
   );
 
   useEffect(() => {
+    if (seed) {
+      void loadLikes(seed.items.map((p) => p.id));
+      return;
+    }
     void loadPage(0).finally(() => setLoading(false));
-  }, [loadPage]);
+  }, [seed, loadPage, loadLikes]);
 
   const loadMore = useCallback(async () => {
     if (!hasMore || loadingMore) return;
@@ -155,11 +165,13 @@ export function GalleryView() {
           const dateLabel = new Date(p.createdAt).toLocaleDateString(dateLocale, {
             year: "numeric",
             month: "short",
+            timeZone,
           });
 
           return (
             <ScrollReveal
               key={p.id}
+              immediate={i < IMMEDIATE_COUNT}
               delayMs={(i % 5) * 60}
               className={`${layout.cols} mb-12 md:mb-16 relative group cursor-pointer ${
                 layout.offset ? "md:mt-[var(--asymmetric-offset)]" : ""
@@ -181,6 +193,7 @@ export function GalleryView() {
                     fill
                     className="object-cover transition-transform duration-700"
                     sizes={sizesForColumns(layout.cols)}
+                    priority={i < IMMEDIATE_COUNT}
                   />
                   {layout.overlay && (
                     <div className="gallery-item-overlay text-white">
