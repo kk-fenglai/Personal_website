@@ -86,3 +86,8 @@ export type AboutProfile = Prisma.AboutProfileModel
  * 关于页展示的项目
  */
 export type Project = Prisma.ProjectModel
+/**
+ * Model McpApiKey
+ * 供自己的 Claude 通过 /api/mcp 连接的 API 密钥；只存 sha256，明文仅在创建时返回一次，撤销即删除
+ */
+export type McpApiKey = Prisma.McpApiKeyModel

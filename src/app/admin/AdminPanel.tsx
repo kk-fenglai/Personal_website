@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale } from "@/contexts/LocaleContext";
 import { BoldableContentField } from "@/components/BoldableContentField";
 import { AboutAdmin } from "./AboutAdmin";
+import { McpKeysAdmin } from "./McpKeysAdmin";
 import { NO_FILTER, loadAdminView, updateAdminView, type AdminTab } from "@/lib/adminView";
 import { rememberReturn } from "@/lib/thoughtReturn";
 import {
@@ -116,6 +117,7 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
           ["visits", t("admin.tabVisits")],
           ["categories", t("admin.tabCategories")],
           ["about", t("admin.tabAbout")],
+          ["api-keys", t("admin.tabApiKeys")],
         ].map(([tab, label]) => (
           <button
             key={tab}
@@ -161,6 +163,7 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
       {activeTab === "access" && <AccessRequestsList />}
       {activeTab === "visits" && <VisitLogsList />}
       {activeTab === "about" && <AboutAdmin />}
+      {activeTab === "api-keys" && <McpKeysAdmin />}
       {activeTab === "categories" && (
         <CategoryManager
           categories={categories}

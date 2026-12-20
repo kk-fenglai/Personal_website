@@ -59,7 +59,8 @@ export const ModelName = {
   AccessRequest: 'AccessRequest',
   VisitLog: 'VisitLog',
   AboutProfile: 'AboutProfile',
-  Project: 'Project'
+  Project: 'Project',
+  McpApiKey: 'McpApiKey'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -220,6 +221,18 @@ export const ProjectScalarFieldEnum = {
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const McpApiKeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  prefix: 'prefix',
+  hash: 'hash',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type McpApiKeyScalarFieldEnum = (typeof McpApiKeyScalarFieldEnum)[keyof typeof McpApiKeyScalarFieldEnum]
 
 
 export const SortOrder = {
