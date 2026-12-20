@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
 import { isAdmin, isApprovedVisitor } from "@/lib/auth";
 import { fetchThoughtList } from "@/lib/thoughtListStore";
-import { translateAndSaveThought } from "@/lib/thoughtTranslateAndSave";
+import { createThought } from "@/lib/thoughtStore";
 
 export async function GET(request: NextRequest) {
   const admin = await isAdmin();
@@ -25,18 +24,9 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
-  const thought = await prisma.thought.create({
-    data: {
-      title,
-      content,
-      isPublic: !!isPublic,
-      ...(categoryId ? { categoryId } : {}),
-    },
-  });
-  await translateAndSaveThought(thought.id, thought.title, thought.content);
-  const fresh = await prisma.thought.findUnique({
-    where: { id: thought.id },
-    include: { category: true, comments: { orderBy: { createdAt: "asc" } } },
-  });
-  return NextResponse.json(fresh ?? thought);
+  const thought = await createThought({ title, content, isPublic: !!isPublic, categoryId });
+  if (!thought) {
+    return NextResponse.json({ error: "分类不存在" }, { status: 400 });
+  }
+  return NextResponse.json(thought);
 }
