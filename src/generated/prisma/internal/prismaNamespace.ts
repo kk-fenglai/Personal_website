@@ -392,7 +392,8 @@ export const ModelName = {
   AccessRequest: 'AccessRequest',
   VisitLog: 'VisitLog',
   AboutProfile: 'AboutProfile',
-  Project: 'Project'
+  Project: 'Project',
+  McpApiKey: 'McpApiKey'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -408,7 +409,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "thought" | "thoughtCategory" | "comment" | "photo" | "like" | "accessRequest" | "visitLog" | "aboutProfile" | "project"
+    modelProps: "thought" | "thoughtCategory" | "comment" | "photo" | "like" | "accessRequest" | "visitLog" | "aboutProfile" | "project" | "mcpApiKey"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1078,6 +1079,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    McpApiKey: {
+      payload: Prisma.$McpApiKeyPayload<ExtArgs>
+      fields: Prisma.McpApiKeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.McpApiKeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.McpApiKeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>
+        }
+        findFirst: {
+          args: Prisma.McpApiKeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.McpApiKeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>
+        }
+        findMany: {
+          args: Prisma.McpApiKeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>[]
+        }
+        create: {
+          args: Prisma.McpApiKeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>
+        }
+        createMany: {
+          args: Prisma.McpApiKeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.McpApiKeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>[]
+        }
+        delete: {
+          args: Prisma.McpApiKeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>
+        }
+        update: {
+          args: Prisma.McpApiKeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.McpApiKeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.McpApiKeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.McpApiKeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.McpApiKeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpApiKeyPayload>
+        }
+        aggregate: {
+          args: Prisma.McpApiKeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMcpApiKey>
+        }
+        groupBy: {
+          args: Prisma.McpApiKeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpApiKeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.McpApiKeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpApiKeyCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1259,6 +1334,18 @@ export const ProjectScalarFieldEnum = {
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const McpApiKeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  prefix: 'prefix',
+  hash: 'hash',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type McpApiKeyScalarFieldEnum = (typeof McpApiKeyScalarFieldEnum)[keyof typeof McpApiKeyScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1457,6 +1544,7 @@ export type GlobalOmitConfig = {
   visitLog?: Prisma.VisitLogOmit
   aboutProfile?: Prisma.AboutProfileOmit
   project?: Prisma.ProjectOmit
+  mcpApiKey?: Prisma.McpApiKeyOmit
 }
 
 /* Types for Logging */
