@@ -70,7 +70,7 @@
 ## 第四步：后续更新
 
 - 代码改动后 `git push` 到 GitHub，Vercel 会自动触发新部署。
-- **只改了 `prisma/schema.prisma` 时**：部署前或部署后在能访问生产 `DATABASE_URL` 的环境再执行一次 `npx prisma db push`（或后续可改为 `prisma migrate` 流程）。
+- **改了 `prisma/schema.prisma` 时**：不用手动操作。正式部署（`VERCEL_ENV=production`）的构建会先执行 `prisma db push` 同步表结构；预览部署不会动数据库。若改动会删数据（删表、删列），`db push` 会报错并让这次部署失败，线上保持旧版本，需要人工处理。
 
 ---
 
