@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { prisma } from "@/lib/db";
-import { randomBytes } from "crypto";
+import { approveAccessRequest } from "@/lib/accessRequestStore";
 
 export async function POST(
   _request: NextRequest,
@@ -13,12 +12,9 @@ export async function POST(
   }
 
   const { id } = await params;
-  const token = randomBytes(16).toString("hex");
-
-  const updated = await prisma.accessRequest.update({
-    where: { id },
-    data: { status: "approved", accessToken: token },
-  });
-
-  return NextResponse.json({ success: true, token, name: updated.name });
+  const approved = await approveAccessRequest(id);
+  if (!approved) {
+    return NextResponse.json({ error: "未找到" }, { status: 404 });
+  }
+  return NextResponse.json({ success: true, token: approved.token, name: approved.name });
 }
