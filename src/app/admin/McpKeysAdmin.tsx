@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
+import { McpConnectionsAdmin } from "./McpConnectionsAdmin";
 
 type KeySummary = {
   id: string;
@@ -97,9 +98,15 @@ export function McpKeysAdmin() {
               {copied === "url" ? t("admin.mcpKeys.copied") : t("admin.mcpKeys.copy")}
             </button>
           </div>
-          <p className="type-caption mt-2">{t("admin.mcpKeys.claudeHint")}</p>
         </div>
+        <ul className="type-caption space-y-2">
+          <li>{t("admin.mcpKeys.chatgptHint")}</li>
+          <li>{t("admin.mcpKeys.museHint")}</li>
+          <li>{t("admin.mcpKeys.claudeHint")}</li>
+        </ul>
       </div>
+
+      <McpConnectionsAdmin />
 
       {created && (
         <div
