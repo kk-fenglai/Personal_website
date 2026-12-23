@@ -91,3 +91,18 @@ export type Project = Prisma.ProjectModel
  * 供自己的 Claude 通过 /api/mcp 连接的 API 密钥；只存 sha256，明文仅在创建时返回一次，撤销即删除
  */
 export type McpApiKey = Prisma.McpApiKeyModel
+/**
+ * Model McpOAuthClient
+ * 通过动态注册登记的 OAuth 客户端（ChatGPT、Muse 等）；注册本身不带任何权限，要管理员批准后才有 McpOAuthGrant
+ */
+export type McpOAuthClient = Prisma.McpOAuthClientModel
+/**
+ * Model McpOAuthCode
+ * 管理员批准后发出的一次性授权码；兑换时删除
+ */
+export type McpOAuthCode = Prisma.McpOAuthCodeModel
+/**
+ * Model McpOAuthGrant
+ * 一个已连接的助手；只存令牌的 sha256，断开连接即删除
+ */
+export type McpOAuthGrant = Prisma.McpOAuthGrantModel

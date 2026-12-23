@@ -161,3 +161,45 @@ model McpApiKey {
   createdAt  DateTime  @default(now())
   lastUsedAt DateTime?
 }
+
+/// 通过动态注册登记的 OAuth 客户端（ChatGPT、Muse 等）；注册本身不带任何权限，要管理员批准后才有 McpOAuthGrant
+model McpOAuthClient {
+  id           String          @id @default(cuid())
+  name         String
+  redirectUris String[]
+  /// null 表示公开客户端，只靠 PKCE
+  secretHash   String?
+  createdAt    DateTime        @default(now())
+  codes        McpOAuthCode[]
+  grants       McpOAuthGrant[]
+}
+
+/// 管理员批准后发出的一次性授权码；兑换时删除
+model McpOAuthCode {
+  hash          String         @id
+  clientId      String
+  client        McpOAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  redirectUri   String
+  codeChallenge String
+  expiresAt     DateTime
+
+  @@index([clientId])
+}
+
+/// 一个已连接的助手；只存令牌的 sha256，断开连接即删除
+model McpOAuthGrant {
+  id              String         @id @default(cuid())
+  clientId        String
+  client          McpOAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  accessHash      String         @unique
+  accessExpiresAt DateTime
+  refreshHash     String         @unique
+  /// 上一次轮换：被换下的刷新令牌、当时的随机种子和时间；短时间内重试可以算出同一对新令牌
+  previousHash    String?        @unique
+  rotationSeed    String?
+  rotatedAt       DateTime?
+  createdAt       DateTime       @default(now())
+  lastUsedAt      DateTime?
+
+  @@index([clientId])
+}

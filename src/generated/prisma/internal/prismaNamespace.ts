@@ -393,7 +393,10 @@ export const ModelName = {
   VisitLog: 'VisitLog',
   AboutProfile: 'AboutProfile',
   Project: 'Project',
-  McpApiKey: 'McpApiKey'
+  McpApiKey: 'McpApiKey',
+  McpOAuthClient: 'McpOAuthClient',
+  McpOAuthCode: 'McpOAuthCode',
+  McpOAuthGrant: 'McpOAuthGrant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -409,7 +412,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "thought" | "thoughtCategory" | "comment" | "photo" | "like" | "accessRequest" | "visitLog" | "aboutProfile" | "project" | "mcpApiKey"
+    modelProps: "thought" | "thoughtCategory" | "comment" | "photo" | "like" | "accessRequest" | "visitLog" | "aboutProfile" | "project" | "mcpApiKey" | "mcpOAuthClient" | "mcpOAuthCode" | "mcpOAuthGrant"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1153,6 +1156,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    McpOAuthClient: {
+      payload: Prisma.$McpOAuthClientPayload<ExtArgs>
+      fields: Prisma.McpOAuthClientFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.McpOAuthClientFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.McpOAuthClientFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>
+        }
+        findFirst: {
+          args: Prisma.McpOAuthClientFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.McpOAuthClientFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>
+        }
+        findMany: {
+          args: Prisma.McpOAuthClientFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>[]
+        }
+        create: {
+          args: Prisma.McpOAuthClientCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>
+        }
+        createMany: {
+          args: Prisma.McpOAuthClientCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.McpOAuthClientCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>[]
+        }
+        delete: {
+          args: Prisma.McpOAuthClientDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>
+        }
+        update: {
+          args: Prisma.McpOAuthClientUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>
+        }
+        deleteMany: {
+          args: Prisma.McpOAuthClientDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.McpOAuthClientUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.McpOAuthClientUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>[]
+        }
+        upsert: {
+          args: Prisma.McpOAuthClientUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthClientPayload>
+        }
+        aggregate: {
+          args: Prisma.McpOAuthClientAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMcpOAuthClient>
+        }
+        groupBy: {
+          args: Prisma.McpOAuthClientGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpOAuthClientGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.McpOAuthClientCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpOAuthClientCountAggregateOutputType> | number
+        }
+      }
+    }
+    McpOAuthCode: {
+      payload: Prisma.$McpOAuthCodePayload<ExtArgs>
+      fields: Prisma.McpOAuthCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.McpOAuthCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.McpOAuthCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>
+        }
+        findFirst: {
+          args: Prisma.McpOAuthCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.McpOAuthCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>
+        }
+        findMany: {
+          args: Prisma.McpOAuthCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>[]
+        }
+        create: {
+          args: Prisma.McpOAuthCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>
+        }
+        createMany: {
+          args: Prisma.McpOAuthCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.McpOAuthCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>[]
+        }
+        delete: {
+          args: Prisma.McpOAuthCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>
+        }
+        update: {
+          args: Prisma.McpOAuthCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.McpOAuthCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.McpOAuthCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.McpOAuthCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>[]
+        }
+        upsert: {
+          args: Prisma.McpOAuthCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthCodePayload>
+        }
+        aggregate: {
+          args: Prisma.McpOAuthCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMcpOAuthCode>
+        }
+        groupBy: {
+          args: Prisma.McpOAuthCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpOAuthCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.McpOAuthCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpOAuthCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    McpOAuthGrant: {
+      payload: Prisma.$McpOAuthGrantPayload<ExtArgs>
+      fields: Prisma.McpOAuthGrantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.McpOAuthGrantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.McpOAuthGrantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>
+        }
+        findFirst: {
+          args: Prisma.McpOAuthGrantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.McpOAuthGrantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>
+        }
+        findMany: {
+          args: Prisma.McpOAuthGrantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>[]
+        }
+        create: {
+          args: Prisma.McpOAuthGrantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>
+        }
+        createMany: {
+          args: Prisma.McpOAuthGrantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.McpOAuthGrantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>[]
+        }
+        delete: {
+          args: Prisma.McpOAuthGrantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>
+        }
+        update: {
+          args: Prisma.McpOAuthGrantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>
+        }
+        deleteMany: {
+          args: Prisma.McpOAuthGrantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.McpOAuthGrantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.McpOAuthGrantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>[]
+        }
+        upsert: {
+          args: Prisma.McpOAuthGrantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$McpOAuthGrantPayload>
+        }
+        aggregate: {
+          args: Prisma.McpOAuthGrantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMcpOAuthGrant>
+        }
+        groupBy: {
+          args: Prisma.McpOAuthGrantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpOAuthGrantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.McpOAuthGrantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.McpOAuthGrantCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1346,6 +1571,44 @@ export const McpApiKeyScalarFieldEnum = {
 } as const
 
 export type McpApiKeyScalarFieldEnum = (typeof McpApiKeyScalarFieldEnum)[keyof typeof McpApiKeyScalarFieldEnum]
+
+
+export const McpOAuthClientScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  redirectUris: 'redirectUris',
+  secretHash: 'secretHash',
+  createdAt: 'createdAt'
+} as const
+
+export type McpOAuthClientScalarFieldEnum = (typeof McpOAuthClientScalarFieldEnum)[keyof typeof McpOAuthClientScalarFieldEnum]
+
+
+export const McpOAuthCodeScalarFieldEnum = {
+  hash: 'hash',
+  clientId: 'clientId',
+  redirectUri: 'redirectUri',
+  codeChallenge: 'codeChallenge',
+  expiresAt: 'expiresAt'
+} as const
+
+export type McpOAuthCodeScalarFieldEnum = (typeof McpOAuthCodeScalarFieldEnum)[keyof typeof McpOAuthCodeScalarFieldEnum]
+
+
+export const McpOAuthGrantScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  accessHash: 'accessHash',
+  accessExpiresAt: 'accessExpiresAt',
+  refreshHash: 'refreshHash',
+  previousHash: 'previousHash',
+  rotationSeed: 'rotationSeed',
+  rotatedAt: 'rotatedAt',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type McpOAuthGrantScalarFieldEnum = (typeof McpOAuthGrantScalarFieldEnum)[keyof typeof McpOAuthGrantScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1545,6 +1808,9 @@ export type GlobalOmitConfig = {
   aboutProfile?: Prisma.AboutProfileOmit
   project?: Prisma.ProjectOmit
   mcpApiKey?: Prisma.McpApiKeyOmit
+  mcpOAuthClient?: Prisma.McpOAuthClientOmit
+  mcpOAuthCode?: Prisma.McpOAuthCodeOmit
+  mcpOAuthGrant?: Prisma.McpOAuthGrantOmit
 }
 
 /* Types for Logging */
