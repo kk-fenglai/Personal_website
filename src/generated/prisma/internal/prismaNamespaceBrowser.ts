@@ -60,7 +60,10 @@ export const ModelName = {
   VisitLog: 'VisitLog',
   AboutProfile: 'AboutProfile',
   Project: 'Project',
-  McpApiKey: 'McpApiKey'
+  McpApiKey: 'McpApiKey',
+  McpOAuthClient: 'McpOAuthClient',
+  McpOAuthCode: 'McpOAuthCode',
+  McpOAuthGrant: 'McpOAuthGrant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -233,6 +236,44 @@ export const McpApiKeyScalarFieldEnum = {
 } as const
 
 export type McpApiKeyScalarFieldEnum = (typeof McpApiKeyScalarFieldEnum)[keyof typeof McpApiKeyScalarFieldEnum]
+
+
+export const McpOAuthClientScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  redirectUris: 'redirectUris',
+  secretHash: 'secretHash',
+  createdAt: 'createdAt'
+} as const
+
+export type McpOAuthClientScalarFieldEnum = (typeof McpOAuthClientScalarFieldEnum)[keyof typeof McpOAuthClientScalarFieldEnum]
+
+
+export const McpOAuthCodeScalarFieldEnum = {
+  hash: 'hash',
+  clientId: 'clientId',
+  redirectUri: 'redirectUri',
+  codeChallenge: 'codeChallenge',
+  expiresAt: 'expiresAt'
+} as const
+
+export type McpOAuthCodeScalarFieldEnum = (typeof McpOAuthCodeScalarFieldEnum)[keyof typeof McpOAuthCodeScalarFieldEnum]
+
+
+export const McpOAuthGrantScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  accessHash: 'accessHash',
+  accessExpiresAt: 'accessExpiresAt',
+  refreshHash: 'refreshHash',
+  previousHash: 'previousHash',
+  rotationSeed: 'rotationSeed',
+  rotatedAt: 'rotatedAt',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type McpOAuthGrantScalarFieldEnum = (typeof McpOAuthGrantScalarFieldEnum)[keyof typeof McpOAuthGrantScalarFieldEnum]
 
 
 export const SortOrder = {
